@@ -40,7 +40,7 @@ test('single ip outside allowed rules is rejected', function () {
 test('exact host rule matches request host', function () {
     $issued = app(TokenManager::class)->issue('Client', [], [], ['localhost']);
 
-    $this->getJson('/api/ping', ['Authorization' => 'Bearer '.$issued['plain']])
+    $this->getJson('http://localhost/api/ping', ['Authorization' => 'Bearer '.$issued['plain']])
         ->assertOk();
 });
 

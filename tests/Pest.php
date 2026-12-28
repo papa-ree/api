@@ -1,8 +1,8 @@
 <?php
 
 use Bale\Api\Tests\TestCase;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\RefreshTestDatabaseSafely;
 
 uses(TestCase::class)
-    ->use(RefreshDatabase::class)
+    ->use(RefreshTestDatabaseSafely::class)
     ->in('Feature', 'Unit');

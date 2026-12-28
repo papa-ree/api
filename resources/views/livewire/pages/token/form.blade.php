@@ -109,7 +109,7 @@
     </form>
 
     {{-- Regenerate (edit only) --}}
-    @if($tokenId && ! $revoked)
+    @if($tokenId && ! $revoked && auth()->user()->can('api-token.update'))
         <div class="max-w-3xl mx-auto mt-6">
             <div class="rounded-2xl border border-red-200 dark:border-red-800/60 bg-red-50 dark:bg-red-900/10 p-5">
                 <div class="flex items-center justify-between gap-4 flex-wrap">

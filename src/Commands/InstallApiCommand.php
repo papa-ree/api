@@ -57,7 +57,15 @@ class InstallApiCommand extends Command
 
         if ($rootRole) {
             $this->info('Force syncing ALL permissions to root role...');
-            $rootRole->syncPermissions(Permission::where('name', '!=', 'guest.sidebar')->get());
+
+            // Sama dengan Bale\Core\Support\RootPermissions::GUEST_SCOPED.
+            // bale/api sengaja standalone (tanpa bale/core), jadi daftar
+            // guest-scope di-inline dan wajib dijaga sinkron.
+            $rootRole->syncPermissions(
+                Permission::query()
+                    ->whereNotIn('name', ['guest.sidebar', 'guest.dashboard', 'select-bale'])
+                    ->get()
+            );
 
             app(PermissionRegistrar::class)->forgetCachedPermissions();
 

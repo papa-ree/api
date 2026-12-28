@@ -6,6 +6,7 @@ use Bale\Api\Livewire\Pages\Token\Index;
 use Bale\Api\Livewire\Pages\Token\Section\TokenTable;
 use Bale\Api\Models\ApiToken;
 use Bale\Api\Services\TokenManager;
+use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 
@@ -161,3 +162,30 @@ it('edit token via form mencatat event updated pada activity log', function () {
     expect($log->causer_id)->toBe($user->id)
         ->and($log->properties->get('name'))->toBe('Nama Baru');
 });
+
+it('menolak pemegang izin buat yang mengubah atau me-regenerate token', function () {
+    $issued = app(TokenManager::class)->issue('Milik lain', ['api.read']);
+    $user = apiTokenUser(['api-token.read', 'api-token.create']);
+
+    foreach (['regenerateToken', 'save'] as $method) {
+        Livewire::actingAs($user)
+            ->test(Form::class, ['id' => $issued['model']->id])
+            ->call($method)
+            ->assertForbidden();
+    }
+
+    expect(app(TokenManager::class)->resolve($issued['plain']))->not->toBeNull();
+});
+
+it('menolak pemegang izin ubah yang membuat token baru', function () {
+    Livewire::actingAs(apiTokenUser(['api-token.read', 'api-token.update']))
+        ->test(Form::class)
+        ->call('save')
+        ->assertForbidden();
+});
+
+it('mengunci tokenId dari browser', function () {
+    Livewire::actingAs(apiTokenUser(['api-token.read', 'api-token.create']))
+        ->test(Form::class)
+        ->set('tokenId', 'id-lain');
+})->throws(CannotUpdateLockedPropertyException::class);

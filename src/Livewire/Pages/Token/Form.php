@@ -7,6 +7,7 @@ use Bale\Api\Services\ApiScopeRegistry;
 use Bale\Api\Services\TokenManager;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -14,6 +15,7 @@ use Livewire\Component;
 #[Title('API Token')]
 class Form extends Component
 {
+    #[Locked]
     public ?string $tokenId = null;
 
     public string $name = '';
@@ -67,6 +69,7 @@ class Form extends Component
 
     public function save(): void
     {
+        $this->authorize($this->tokenId ? 'api-token.update' : 'api-token.create');
         $this->validate();
 
         $allowedIps = $this->parseLines($this->allowedIps);
@@ -110,6 +113,8 @@ class Form extends Component
 
     public function regenerateToken(): void
     {
+        $this->authorize('api-token.update');
+
         if (! $this->tokenId) {
             return;
         }
