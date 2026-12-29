@@ -84,7 +84,7 @@
             {{-- Expiration --}}
             <div>
                 <x-core::input type="date" label="{{ __('Expires At') }}" wire:model="expiresAt" name="expires_at" />
-                <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">{{ __('Empty = never expires.') }}</p>
+                <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">{{ __('Required for new tokens. The token stops working on this date.') }}</p>
                 <x-core::input-error for="expiresAt" />
             </div>
 

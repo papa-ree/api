@@ -57,13 +57,17 @@ class Form extends Component
     {
         $flat = app(ApiScopeRegistry::class)->flat();
 
+        // Token lama tanpa batas tetap bisa disunting tanpa mematikan integrasinya.
+        $legacyUnlimited = $this->tokenId
+            && ApiToken::query()->whereKey($this->tokenId)->whereNull('expires_at')->exists();
+
         return [
             'name' => ['required', 'string', 'max:255'],
             'abilities' => ['required', 'array', 'min:1'],
             'abilities.*' => ['string', Rule::in($flat)],
             'allowedIps' => ['nullable', 'string', 'max:2000'],
             'allowedHosts' => ['nullable', 'string', 'max:2000'],
-            'expiresAt' => ['nullable', 'date'],
+            'expiresAt' => [$legacyUnlimited ? 'nullable' : 'required', 'date'],
         ];
     }
 
@@ -83,7 +87,7 @@ class Form extends Component
                 'abilities' => array_values($this->abilities),
                 'allowed_ips' => $allowedIps,
                 'allowed_hosts' => $allowedHosts,
-                'expires_at' => $this->expiresAt ?? null,
+                'expires_at' => $this->expiresAt ?: null,
                 'revoked_at' => $this->revoked ? now() : null,
             ]);
 
@@ -100,7 +104,7 @@ class Form extends Component
             abilities: array_values($this->abilities),
             allowedIps: $allowedIps,
             allowedHosts: $allowedHosts,
-            expiresAt: $this->expiresAt ?? null,
+            expiresAt: $this->expiresAt,
         );
 
         $this->plainToken = $result['plain'];

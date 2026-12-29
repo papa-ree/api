@@ -189,3 +189,38 @@ it('mengunci tokenId dari browser', function () {
         ->test(Form::class)
         ->set('tokenId', 'id-lain');
 })->throws(CannotUpdateLockedPropertyException::class);
+
+it('mewajibkan tanggal berakhir untuk token baru', function () {
+    Livewire::actingAs(apiTokenUser(['api-token.create']))
+        ->test(Form::class)
+        ->set('name', 'Tanpa batas')
+        ->set('abilities', ['api.read'])
+        ->call('save')
+        ->assertHasErrors(['expiresAt' => 'required']);
+
+    expect(ApiToken::query()->count())->toBe(0);
+});
+
+it('token lama tanpa tanggal berakhir tetap bisa diubah', function () {
+    $token = app(TokenManager::class)->issue('Lama', ['api.read'])['model'];
+
+    Livewire::actingAs(apiTokenUser(['api-token.update']))
+        ->test(Form::class, ['token' => $token->id])
+        ->set('name', 'Lama diubah')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect($token->refresh()->name)->toBe('Lama diubah');
+});
+
+it('tanggal berakhir yang sudah ada tidak bisa dikosongkan', function (?string $kosong) {
+    $token = app(TokenManager::class)->issue('Terbatas', ['api.read'], expiresAt: now()->addMonth()->toDateString())['model'];
+
+    Livewire::actingAs(apiTokenUser(['api-token.update']))
+        ->test(Form::class, ['token' => $token->id])
+        ->set('expiresAt', $kosong)
+        ->call('save')
+        ->assertHasErrors(['expiresAt' => 'required']);
+
+    expect($token->refresh()->expires_at)->not->toBeNull();
+})->with(['null' => null, 'string kosong' => '']);
